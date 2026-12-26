@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="ServiceFlow.API/ServiceFlow.API.csproj" />
+  <Project Path="ServiceFlow.Application/ServiceFlow.Application.csproj" />
+  <Project Path="ServiceFlow.Infrastructure/ServiceFlow.Infrastructure.csproj" />
+</Solution>

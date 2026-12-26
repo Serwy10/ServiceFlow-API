@@ -1,0 +1,23 @@
+﻿using System.ComponentModel.DataAnnotations;
+
+namespace ServiceFlow.API.DTOs
+{
+    public class createOffCustomerDTO
+    {
+        [Required]
+        public string firstName { get; set; } = null!;
+
+        [Required]
+        public string lastname { get; set; } = null!;
+
+        [Required]
+        public string phoneNumber { get; set; } = null!; 
+        public string? email { get; set; }
+
+        [Required]
+        public string city { get; set; } = null!;
+        public DateTime createdAt { get; set; }
+
+
+    }
+}
