@@ -3,9 +3,9 @@ using System.Collections.Generic;
 using System.Numerics;
 using System.Text;
 using Microsoft.Extensions.Logging.Abstractions;
-using ServiceFlow.API.DTOs;
 using ServiceFlow.Application.Common;
 using ServiceFlow.Application.DTOs;
+using ServiceFlow.Application.DTOs.CustomerDTOs;
 using ServiceFlow.Application.Models;
 using ServiceFlow.Application.ServicesInterfaces;
 

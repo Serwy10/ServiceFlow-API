@@ -5,6 +5,7 @@ using Microsoft.EntityFrameworkCore;
 using ServiceFlow.Application;
 using ServiceFlow.Application.Common;
 using ServiceFlow.Application.DTOs;
+using ServiceFlow.Application.DTOs.CustomerDTOs;
 using ServiceFlow.Application.Models;
 using ServiceFlow.Application.Services;
 using ServiceFlow.Application.ServicesInterfaces;
@@ -43,7 +44,7 @@ namespace ServiceFlow.Infrastructure.Repositories
                     return Result.Failure(enErrorType.conflict, "Username Already Exist");
                 }
             }
-            Console.WriteLine();
+         
 
        
             return Result.Success();

@@ -2,9 +2,9 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
-using ServiceFlow.API.DTOs;
 using ServiceFlow.Application.Common;
 using ServiceFlow.Application.DTOs;
+using ServiceFlow.Application.DTOs.CustomerDTOs;
 using ServiceFlow.Application.Services;
 
 namespace ServiceFlow.API.Controllers

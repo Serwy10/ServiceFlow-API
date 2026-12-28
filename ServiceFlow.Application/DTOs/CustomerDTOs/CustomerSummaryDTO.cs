@@ -2,7 +2,7 @@
 using System.Collections.Generic;
 using System.Text;
 
-namespace ServiceFlow.Application.DTOs
+namespace ServiceFlow.Application.DTOs.CustomerDTOs
 {
 
     public class CustomerSummaryDTO

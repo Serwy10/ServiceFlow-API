@@ -6,12 +6,11 @@ using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
-
-using ServiceFlow.API.DTOs;
 using ServiceFlow.Application;
 using ServiceFlow.Application.Common;
 using ServiceFlow.Application.Configuration;
 using ServiceFlow.Application.DTOs;
+using ServiceFlow.Application.DTOs.CustomerDTOs;
 using ServiceFlow.Application.Models;
 using ServiceFlow.Application.Services;
 using ServiceFlow.Infrastructure;

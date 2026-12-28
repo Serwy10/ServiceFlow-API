@@ -41,9 +41,11 @@ builder.Services.AddDbContext<ServiceFlowDbContext>(option =>
 
 builder.Services.AddScoped<ServiceFlow.Application.ServicesInterfaces.ICustomerRepository, ServiceFlow.Infrastructure.Repositories.customerRepository>();
 builder.Services.AddScoped<ServiceFlow.Application.ServicesInterfaces.IAuthRepository, ServiceFlow.Infrastructure.Repositories.AuthRepository>();
+builder.Services.AddScoped<ServiceFlow.Application.ServicesInterfaces.ITechnicanRepository, ServiceFlow.Infrastructure.Repositories.TechnicanRepository>();
 builder.Services.AddScoped<CustomerService>();
 builder.Services.AddScoped<AuthService>();
 builder.Services.AddScoped<TokenService>();
+builder.Services.AddScoped<TechnicanService>();
 
 
 
@@ -96,6 +98,40 @@ builder.Services.AddAuthorization(config =>
     });
 
 });
+
+
+builder.Services.AddAuthorization(config =>
+
+{
+    config.AddPolicy("TechnicanOwnerOrAdmin", policy =>
+
+    {
+        policy.RequireAuthenticatedUser();
+
+        policy.RequireAssertion(handler =>
+        {
+            if (handler.Resource is not HttpContext httpContext)
+                return false;
+
+            if (!int.TryParse(httpContext.Request.RouteValues["TechnicanID"]?.ToString(), out int routeID))
+                return false;
+
+            if (!int.TryParse(httpContext.User.FindFirstValue(ClaimTypes.NameIdentifier), out int userID))
+                return false;
+
+            if(httpContext.User.IsInRole("Manager") || httpContext.User.IsInRole("Employee"))
+                return true;
+
+           
+
+            return userID == routeID;
+        }
+        );
+    }
+
+    ) ;
+}
+);
 
 
 

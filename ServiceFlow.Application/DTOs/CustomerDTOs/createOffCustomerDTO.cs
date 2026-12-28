@@ -1,6 +1,6 @@
 ﻿using System.ComponentModel.DataAnnotations;
 
-namespace ServiceFlow.API.DTOs
+namespace ServiceFlow.Application.DTOs.CustomerDTOs
 {
     public class createOffCustomerDTO
     {

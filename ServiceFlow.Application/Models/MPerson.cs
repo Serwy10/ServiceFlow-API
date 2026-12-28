@@ -11,7 +11,7 @@ namespace ServiceFlow.Application.Models
         public string lastName { get; set; } = null!;
 
         public string phoneNumber { get; set; } = null!;
-        public string? Email { get; set; }
+        public string? Email { get; set; } = null;
 
         public string city { get; set; } = null!;
 

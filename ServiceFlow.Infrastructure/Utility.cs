@@ -7,9 +7,6 @@ namespace ServiceFlow.Infrastructure
 {
     internal class Utility
     {
-
-        
-
         public static async Task<bool> isPhoneNumberExist(string phoneNumber,ServiceFlowDbContext context)
         {
             return await context.People.AnyAsync(p => p.PhoneNumber == phoneNumber);
