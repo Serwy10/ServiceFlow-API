@@ -86,5 +86,21 @@ namespace ServiceFlow.Application.Services
         {
             return await _technicanRepo.getTechniciansList(pageNumber, pageSize, isActive,servicetypeID);
         }
+
+        public async Task<Result>updateTechnicanSpecializations(int technicanID,List<enSpecializations>specializations)
+        {
+            if (!specializations.Any())
+                return Result.Failure(enErrorType.validation, "technican should have atleast 1 specialization");
+            
+            if(specializations.ToHashSet().Count!=specializations.Count)
+                 return Result.Failure(
+                    enErrorType.validation,
+                    "Duplicate Specialization type IDs are not allowed.");
+
+            if (!await _technicanRepo.isTechnicanHasValidSpecializations(specializations.Select(s => (int)s).ToList()))
+                return Result.Failure(enErrorType.validation, "One or more service types are invalid or inactive.");
+
+            return await _technicanRepo.updateTechnicanSpecializations(technicanID, specializations);
+        }
     }
 }

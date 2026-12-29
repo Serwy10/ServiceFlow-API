@@ -13,8 +13,9 @@ namespace ServiceFlow.Application.DTOs.TechnicanDTOs
         [Required, MaxLength(100)]
         public string lastName { get; set; } = null!;
 
-        [Required, MaxLength(16)]
+        [Required, MaxLength(20)]
         public string phoneNumber { get; set; } = null!;
+
 
         public string? email { get; set; }
         [Required, MaxLength(100)]
@@ -27,7 +28,7 @@ namespace ServiceFlow.Application.DTOs.TechnicanDTOs
         public string password { get; set; }
 
         [Required]
-        [MinLength(1,ErrorMessage ="Technican shuld have atleast 1 specialization")]
+        [MinLength(1,ErrorMessage ="Technican should have atleast 1 specialization")]
         public List<int> ServiceTypeIds { get; set; } = new();
 
     }

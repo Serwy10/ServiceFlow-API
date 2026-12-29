@@ -6,6 +6,7 @@ using ServiceFlow.Application;
 using ServiceFlow.Application.Common;
 using ServiceFlow.Application.DTOs;
 using ServiceFlow.Application.DTOs.CustomerDTOs;
+using ServiceFlow.Application.DTOs.PersonDTOs;
 using ServiceFlow.Application.Models;
 using ServiceFlow.Application.Services;
 using ServiceFlow.Application.ServicesInterfaces;
@@ -168,10 +169,10 @@ namespace ServiceFlow.Infrastructure.Repositories
             return mCustomer;
         }
 
-        async Task<Result> ICustomerRepository.updateCustomerInfo(PutpersonalInfoDTO customer)
+        async Task<Result> ICustomerRepository.updateCustomerInfo(int personID,PutpersonalInfoDTO customer)
         {
 
-            var exists = await _dbContext.Customers.AnyAsync(p => p.PersonId == customer.personID);
+            var exists = await _dbContext.Customers.AnyAsync(p => p.PersonId == personID);
             if(!exists)
             {
                 return Result.Failure(enErrorType.notfound, "Customer not found");
@@ -180,15 +181,15 @@ namespace ServiceFlow.Infrastructure.Repositories
 
             Person person = new Person()
             {
-                PersonId = customer.personID
+                PersonId = personID
             };
 
             _dbContext.Attach(person);
 
             person.FirstName = customer.firstName;
             person.Lastname = customer.lastName;
-            person.PhoneNumber = customer.phoneNumber;
-            person.Email = customer.Email;
+            person.PhoneNumber = customer.phone;
+            person.Email = customer.email;
             person.City = customer.city;
 
 

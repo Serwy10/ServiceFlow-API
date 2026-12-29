@@ -42,10 +42,14 @@ builder.Services.AddDbContext<ServiceFlowDbContext>(option =>
 builder.Services.AddScoped<ServiceFlow.Application.ServicesInterfaces.ICustomerRepository, ServiceFlow.Infrastructure.Repositories.customerRepository>();
 builder.Services.AddScoped<ServiceFlow.Application.ServicesInterfaces.IAuthRepository, ServiceFlow.Infrastructure.Repositories.AuthRepository>();
 builder.Services.AddScoped<ServiceFlow.Application.ServicesInterfaces.ITechnicanRepository, ServiceFlow.Infrastructure.Repositories.TechnicanRepository>();
+builder.Services.AddScoped<ServiceFlow.Application.ServicesInterfaces.IPersonRepository, ServiceFlow.Infrastructure.Repositories.PersonRepository>();
+builder.Services.AddScoped<ServiceFlow.Application.ServicesInterfaces.IUserRepository, ServiceFlow.Infrastructure.Repositories.userRepository>();
 builder.Services.AddScoped<CustomerService>();
 builder.Services.AddScoped<AuthService>();
 builder.Services.AddScoped<TokenService>();
 builder.Services.AddScoped<TechnicanService>();
+builder.Services.AddScoped<PersonService>();
+builder.Services.AddScoped<UserService>();
 
 
 

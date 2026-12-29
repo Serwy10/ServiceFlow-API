@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Mvc;
 using ServiceFlow.Application.Common;
 using ServiceFlow.Application.DTOs;
 using ServiceFlow.Application.DTOs.CustomerDTOs;
+using ServiceFlow.Application.DTOs.PersonDTOs;
 using ServiceFlow.Application.Services;
 
 namespace ServiceFlow.API.Controllers
@@ -29,8 +30,8 @@ namespace ServiceFlow.API.Controllers
             {
                 return BadRequest("Invalid personID header value.");
             }
-            customerDTO.personID = personID;
-            Result result = await _customerService.updateCustomerInfo(customerDTO);
+            
+            Result result = await _customerService.updateCustomerInfo(personID,customerDTO);
             if (!result.isSuccsess)
             {
                 return result switch

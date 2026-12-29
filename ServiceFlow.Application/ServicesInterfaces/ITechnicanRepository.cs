@@ -19,5 +19,7 @@ namespace ServiceFlow.Application.ServicesInterfaces
         public Task<Result<TechnicanDetailsDTO>> getTechnicanDetails(int technicanUserID);
 
         public Task<Result<TechniciansListDTO>> getTechniciansList(int pageNumber, int pageSize, bool? isactive, int? serviceTypeID);
+
+        public Task<Result> updateTechnicanSpecializations(int technicanID,List<enSpecializations> specializations);
     }
 }

@@ -6,6 +6,7 @@ using Microsoft.Extensions.Logging.Abstractions;
 using ServiceFlow.Application.Common;
 using ServiceFlow.Application.DTOs;
 using ServiceFlow.Application.DTOs.CustomerDTOs;
+using ServiceFlow.Application.DTOs.PersonDTOs;
 using ServiceFlow.Application.Models;
 using ServiceFlow.Application.ServicesInterfaces;
 
@@ -106,22 +107,22 @@ namespace ServiceFlow.Application.Services
 
         }
 
-        public async Task<Result> updateCustomerInfo(PutpersonalInfoDTO customer)
+        public async Task<Result> updateCustomerInfo(int personID,PutpersonalInfoDTO customer)
         {
-            Result<string> validData = checkValidData(customer.phoneNumber, customer.Email);
+            Result<string> validData = checkValidData(customer.phone, customer.email);
             if (!validData.isSuccsess)
                 return Result.Failure(validData.errorType.Value, validData.errorMessage);
 
-            customer.phoneNumber = validData.value;
+            customer.phone = validData.value;
 
-            MPerson person = new MPerson(customer.personID,customer.firstName, customer.lastName,customer.phoneNumber, customer.Email, customer.city);
+            MPerson person = new MPerson(personID,customer.firstName, customer.lastName,customer.phone, customer.email, customer.city);
 
             Result result = await _customerRepository.isPersonUniqueInUpdateCase(person);
             if (!result.isSuccsess)
                 return result;
 
            
-            return await _customerRepository.updateCustomerInfo(customer);
+            return await _customerRepository.updateCustomerInfo(personID,customer);
 
 
         }

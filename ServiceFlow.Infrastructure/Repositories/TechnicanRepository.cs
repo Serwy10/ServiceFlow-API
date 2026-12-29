@@ -28,6 +28,24 @@ namespace ServiceFlow.Infrastructure.Repositories
             return validCount == specializations.Count;
         }
 
+        public async Task<Result> updateTechnicanSpecializations(int technicanID,List<enSpecializations> specializations)
+        {
+            List<ServiceType> newSpecializations = await _context.ServiceTypes.Where(s => specializations.Contains((enSpecializations)s.ServiceTypeId)).ToListAsync();
+
+
+            var technican =await  _context.Users.Include(u => u.ServiceTypes).
+                Where(u => u.UserId == technicanID && u.Roles.Any(r => r.RoleId == (int)enRole.Technican)).FirstOrDefaultAsync();
+
+            if (technican == null)
+                return Result.Failure(enErrorType.notfound,"no technican exist with that ID");
+
+            technican.ServiceTypes = newSpecializations;
+
+            await _context.SaveChangesAsync();
+
+            return Result.Success();
+        }
+
         async Task<Result> ITechnicanRepository.createTechnican(MTechnican technican)
         {
 

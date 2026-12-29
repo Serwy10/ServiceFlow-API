@@ -4,6 +4,7 @@ using System.Text;
 using ServiceFlow.Application.Common;
 using ServiceFlow.Application.DTOs;
 using ServiceFlow.Application.DTOs.CustomerDTOs;
+using ServiceFlow.Application.DTOs.PersonDTOs;
 using ServiceFlow.Application.Models;
 using ServiceFlow.Application.Services;
 
@@ -16,7 +17,7 @@ namespace ServiceFlow.Application.ServicesInterfaces
         public  Task<Result> isCustomerUnique(MCustomer customer, encustType customerType);
 
 
-        public Task<Result> updateCustomerInfo(PutpersonalInfoDTO customer);
+        public Task<Result> updateCustomerInfo(int personID,PutpersonalInfoDTO customer);
 
         public Task<MCustomer?> Find(int customerID);
 
