@@ -107,26 +107,7 @@ namespace ServiceFlow.Application.Services
 
         }
 
-        public async Task<Result> updateCustomerInfo(int personID,PutpersonalInfoDTO customer)
-        {
-            Result<string> validData = checkValidData(customer.phone, customer.email);
-            if (!validData.isSuccsess)
-                return Result.Failure(validData.errorType.Value, validData.errorMessage);
-
-            customer.phone = validData.value;
-
-            MPerson person = new MPerson(personID,customer.firstName, customer.lastName,customer.phone, customer.email, customer.city);
-
-            Result result = await _customerRepository.isPersonUniqueInUpdateCase(person);
-            if (!result.isSuccsess)
-                return result;
-
-           
-            return await _customerRepository.updateCustomerInfo(personID,customer);
-
-
-        }
-
+      
         public async Task<Result<listCustomersSummaryDTO>>getCustomers(int pageNum,int PageSize)
         {
             return await _customerRepository.getCustomers(pageNum,PageSize);
@@ -138,41 +119,10 @@ namespace ServiceFlow.Application.Services
         }
 
 
-        public async Task<Result>partialUpdateCustomer(PatchpersonalInfoDTO infoDTO)
-        {
-            string? normlizedNumber =string.Empty;
-            if (infoDTO.phoneNumber is not null)
-            {
-             normlizedNumber= phoneNumberValidation.NormalizePhoneNumber(infoDTO.phoneNumber);
-
-                if(normlizedNumber is null)
-                return Result<string>.Failure(enErrorType.validation, "Invalid Phone Number");
-
-                infoDTO.phoneNumber =normlizedNumber;
-            }
-
-           if(infoDTO.Email is not null)
-            {
-              bool valid=  checkEmailValidation.IsValidEmail(infoDTO.Email);
-                if (!valid)
-                    return Result.Failure(enErrorType.validation, "Invalid Email");
-            }
-
-
-            Result result =await _customerRepository.isPersonUniquePartially(infoDTO);
-
-            if (!result.isSuccsess)
-                return result;
-
-            return await _customerRepository.partialUpdateCustomerInfo(infoDTO);
-
-
-        }
-
 
         public async Task<Result>DeActivateCustomer(int customerID)
         {
-           Result result= await _customerRepository.deActivateCustomerAccount(customerID);
+           Result result= await _customerRepository.deActivateCustomer(customerID);
 
             if (!result.isSuccsess)
                 return result;
@@ -183,6 +133,12 @@ namespace ServiceFlow.Application.Services
                 await _authRepository.revokeAllRefreshTokens(result2.value);
 
             return result;
+        }
+
+
+        public async Task<Result>ActivateCustomer(int customerID)
+        {
+            return await _customerRepository.ActivateCustomer(customerID);
         }
     }
 

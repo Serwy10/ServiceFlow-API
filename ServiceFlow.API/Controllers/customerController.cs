@@ -15,14 +15,22 @@ namespace ServiceFlow.API.Controllers
     public class customerController : ControllerBase
     {
         private readonly CustomerService _customerService;
+        private readonly PersonService _personService;
 
-        public customerController(CustomerService customerService)
+        public customerController(CustomerService customerService, PersonService personService)
         {
             _customerService = customerService;
+            _personService = personService;
         }
 
         [HttpPut("{personID}")]
         [Authorize(Policy = "CustomerOwnerOrAdmin")]
+        [ProducesResponseType(StatusCodes.Status204NoContent)]
+        [ProducesResponseType(StatusCodes.Status409Conflict)]
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
+        [ProducesResponseType(StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+        [ProducesResponseType(StatusCodes.Status403Forbidden)]
         public async Task<IActionResult> updateCustomerInfo([FromBody] PutpersonalInfoDTO customerDTO)
         {
             HttpContext.Request.RouteValues.TryGetValue("personID", out var personIDHeader);
@@ -31,7 +39,7 @@ namespace ServiceFlow.API.Controllers
                 return BadRequest("Invalid personID header value.");
             }
             
-            Result result = await _customerService.updateCustomerInfo(personID,customerDTO);
+            Result result = await _personService.updatePersonalInfo(personID,customerDTO);
             if (!result.isSuccsess)
             {
                 return result switch
@@ -43,11 +51,17 @@ namespace ServiceFlow.API.Controllers
                     _ => BadRequest(result)
                 };
             }
-            return Ok(result);
+            return NoContent();
         }
 
         [HttpPost("Offline")]
         [Authorize(Roles = "Manager,Employee")]
+        [ProducesResponseType(StatusCodes.Status201Created)]
+        [ProducesResponseType(StatusCodes.Status409Conflict)]
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
+        [ProducesResponseType(StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+        [ProducesResponseType(StatusCodes.Status403Forbidden)]
         public async Task<IActionResult> createOfflineCustomer([FromBody] createOffCustomerDTO customerDTO)
         {
 
@@ -70,6 +84,9 @@ namespace ServiceFlow.API.Controllers
         [HttpGet]
         [Authorize(Roles = "Manager,Employee")]
 
+        [ProducesResponseType(StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+        [ProducesResponseType(StatusCodes.Status403Forbidden)]
         public async Task<ActionResult<Result<listCustomersSummaryDTO>>> getCustomers([FromQuery][Range(1,int.MaxValue)]int pageNumber=1, [FromQuery][Range(1,100)] int pageSize=20)
         {
 
@@ -81,6 +98,11 @@ namespace ServiceFlow.API.Controllers
 
         [HttpGet("{personID}",Name = "GetCustomer")]
         [Authorize(Policy = "CustomerOwnerOrAdmin")]
+        [ProducesResponseType(StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
+        [ProducesResponseType(StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+        [ProducesResponseType(StatusCodes.Status403Forbidden)]
         public async Task<ActionResult<Result<CustomerDetailsDTO>>> getCustomer([FromRoute][Range(1,int.MaxValue)]int personID)
         {
 
@@ -94,11 +116,16 @@ namespace ServiceFlow.API.Controllers
 
         [HttpPatch("{personID}")]
         [Authorize(Policy = "CustomerOwnerOrAdmin")]
-
-        public async Task<ActionResult<Result>> partialUpdateCustomer([FromRoute][Range(1,int.MaxValue)]int personID,PatchpersonalInfoDTO infoDTO)
+        [ProducesResponseType(StatusCodes.Status204NoContent)]
+        [ProducesResponseType(StatusCodes.Status409Conflict)]
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
+        [ProducesResponseType(StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+        [ProducesResponseType(StatusCodes.Status403Forbidden)]
+        public async Task<ActionResult<Result>> partialUpdateCustomer([FromRoute][Range(1,int.MaxValue)]int personID,[FromBody]partialPersonUpdateDTO infoDTO)
         {
-            infoDTO.customerID = personID;
-            Result result = await _customerService.partialUpdateCustomer(infoDTO);
+
+            Result result = await _personService.partialUpdatePerson(personID, infoDTO);
 
             if (!result.isSuccsess)
             {
@@ -112,12 +139,17 @@ namespace ServiceFlow.API.Controllers
 
             }
 
-            return Ok(result);
+            return NoContent();
         }
 
 
         [HttpPatch("DeActivate/{customerID}")]
         [Authorize(Roles ="Employee,Manager")]
+        [ProducesResponseType(StatusCodes.Status204NoContent)]
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
+        [ProducesResponseType(StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+        [ProducesResponseType(StatusCodes.Status403Forbidden)]
         public async Task<ActionResult<Result>>DeActivateCustomer([FromRoute][Range(1,int.MaxValue)]int customerID)
         {
             Result result=await _customerService.DeActivateCustomer(customerID);
@@ -126,15 +158,41 @@ namespace ServiceFlow.API.Controllers
             {
                 return result switch
                 {
-                    { errorType: enErrorType.conflict } => Conflict(result),
                     { errorType: enErrorType.validation } => BadRequest(result),
                     { errorType: enErrorType.notfound } => NotFound(result),
-                    _ => BadRequest(result)
+                    _ => StatusCode(StatusCodes.Status500InternalServerError,result)
                 };
 
             }
 
             return Ok(result);
+
+        }
+
+
+        [HttpPatch("Activate/{customerID}")]
+        [Authorize(Roles = "Employee,Manager")]
+        [ProducesResponseType(StatusCodes.Status204NoContent)]
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
+        [ProducesResponseType(StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+        [ProducesResponseType(StatusCodes.Status403Forbidden)]
+        public async Task<ActionResult<Result>> ActivateCustomer([FromRoute][Range(1, int.MaxValue)] int customerID)
+        {
+            Result result = await _customerService.ActivateCustomer(customerID);
+
+            if (!result.isSuccsess)
+            {
+                return result switch
+                {
+                    { errorType: enErrorType.validation } => BadRequest(result),
+                    { errorType: enErrorType.notfound } => NotFound(result),
+                    _ => StatusCode(StatusCodes.Status500InternalServerError,result)
+                };
+
+            }
+
+            return NoContent();
 
         }
 

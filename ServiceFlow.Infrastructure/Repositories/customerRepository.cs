@@ -53,27 +53,7 @@ namespace ServiceFlow.Infrastructure.Repositories
         }
 
 
-        public async Task<Result> isPersonUniqueInUpdateCase(MPerson person)
-        {
-
-            if (person.Email != null)
-            {
-                if (await Utility.isEmailExist(person.personID, person.Email, _dbContext))
-                {
-                    return Result.Failure(enErrorType.conflict, "Email Already Exist");
-                }
-            }
-
-            if (await Utility.isPhoneNumberExist(person.personID, person.phoneNumber, _dbContext))
-            {
-                return Result.Failure(enErrorType.conflict, "Phone Number Already Exist");
-            }
-
-
-
-            return Result.Success();
-        }
-
+     
         public async Task<Result<int>> addNewCustomer(MCustomer customer,encustType type)
         {
            Person person=new Person()
@@ -136,73 +116,8 @@ namespace ServiceFlow.Infrastructure.Repositories
            
         }
 
-        public async Task<MCustomer?> Find(int customerID)
-        {
-            var customerEntity =await _dbContext.Customers
-                .Include(c => c.Person)
-                .ThenInclude(p => p.User)
-                    .ThenInclude(u => u.Roles)
-                .FirstOrDefaultAsync(c => c.PersonId == customerID);
-            if (customerEntity == null)
-            {
-                return null;
-            }
-            var mCustomer = new MCustomer(
-                new MPerson(
-                    customerEntity.Person.FirstName,
-                    customerEntity.Person.Lastname,
-                    customerEntity.Person.PhoneNumber,
-                    customerEntity.Person.Email,
-                    customerEntity.Person.City
-                ),
-                customerEntity.Person.User != null ? new MUser(
-                    customerEntity.Person.User.UserName,
-                    customerEntity.Person.User.HashedPassword,
-                    customerEntity.Person.User.IsActive,
-                    customerEntity.Person.User.CreatedAt,
-                    customerEntity.Person.User.Roles.Select(r => (enRole)r.RoleId).ToList()
-                ) : null
-                ,
-                customerEntity.IsActive,
-                customerEntity.CreatedAt
-            );
-            return mCustomer;
-        }
-
-        async Task<Result> ICustomerRepository.updateCustomerInfo(int personID,PutpersonalInfoDTO customer)
-        {
-
-            var exists = await _dbContext.Customers.AnyAsync(p => p.PersonId == personID);
-            if(!exists)
-            {
-                return Result.Failure(enErrorType.notfound, "Customer not found");
-            }
-
-
-            Person person = new Person()
-            {
-                PersonId = personID
-            };
-
-            _dbContext.Attach(person);
-
-            person.FirstName = customer.firstName;
-            person.Lastname = customer.lastName;
-            person.PhoneNumber = customer.phone;
-            person.Email = customer.email;
-            person.City = customer.city;
-
-
-
-            if (await _dbContext.SaveChangesAsync() > 0)
-            {
-                return Result.Success();
-            }
-         
-                return Result.Failure(enErrorType.internalServerError, "Failed to update customer information");
-            
-        }
-
+     
+       
 
         public async Task<Result<listCustomersSummaryDTO>> getCustomers(int pageNum, int pageSize)
 
@@ -274,55 +189,9 @@ namespace ServiceFlow.Infrastructure.Repositories
         }
 
 
-        public async Task<Result> isPersonUniquePartially(PatchpersonalInfoDTO infoDTO)
-        {
+       
 
-            if(!string.IsNullOrWhiteSpace(infoDTO.phoneNumber))
-            {
-                if (await Utility.isPhoneNumberExist(infoDTO.customerID, infoDTO.phoneNumber, _dbContext))
-                    return Result.Failure(enErrorType.conflict, "This phone number already exist");
-            }
-
-            if (!string.IsNullOrWhiteSpace(infoDTO.Email))
-            {
-                if (await Utility.isEmailExist(infoDTO.customerID, infoDTO.Email, _dbContext))
-                    return Result.Failure(enErrorType.conflict, "This Email already exist");
-            }
-
-            return Result.Success();
-
-        }
-
-        public async Task<Result> partialUpdateCustomerInfo(PatchpersonalInfoDTO infoDTO)
-        {
-            var customer=await _dbContext.Customers.Where(c => c.PersonId == infoDTO.customerID).Include(c => c.Person).FirstOrDefaultAsync();
-
-            if (customer == null)
-                return Result.Failure(enErrorType.notfound, "No customer Exist with that ID");
-
-
-            if (!string.IsNullOrWhiteSpace(infoDTO.firstName))
-                customer.Person.FirstName = infoDTO.firstName;
-
-            if (!string.IsNullOrWhiteSpace(infoDTO.lastName))
-                customer.Person.Lastname = infoDTO.lastName;
-
-            if (!string.IsNullOrWhiteSpace(infoDTO.phoneNumber))
-                customer.Person.PhoneNumber = infoDTO.phoneNumber;
-
-            if (!string.IsNullOrWhiteSpace(infoDTO.Email))
-                customer.Person.Email = infoDTO.Email;
-
-            if (!string.IsNullOrWhiteSpace(infoDTO.city))
-                customer.Person.City = infoDTO.city;
-
-            await _dbContext.SaveChangesAsync();
-
-            return Result.Success();
-
-        }
-
-        public async Task<Result> deActivateCustomerAccount(int customerID)
+        public async Task<Result> deActivateCustomer(int customerID)
         {
 
             var customer =await _dbContext.Customers.Include(c=>c.Person).ThenInclude(p=>p.User).Where(c => c.PersonId == customerID).FirstOrDefaultAsync();
@@ -347,5 +216,21 @@ namespace ServiceFlow.Infrastructure.Repositories
 
             return Result<int>.Success(userID);
         }
+
+       async public Task<Result> ActivateCustomer(int customerID)
+        {
+            var customer=await _dbContext.Customers.Where(c=>c.PersonId==customerID).Include(c=>c.Person).ThenInclude(p=>p.User).FirstOrDefaultAsync();
+
+            if (customer is null)
+                return Result.Failure(enErrorType.notfound, "No customer Exist with that ID");
+
+            customer.IsActive =true;
+            customer.Person.User?.IsActive = true;
+
+            await _dbContext.SaveChangesAsync();
+
+            return Result.Success();
+        }
+
     }
 }

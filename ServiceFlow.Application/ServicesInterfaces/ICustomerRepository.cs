@@ -17,25 +17,16 @@ namespace ServiceFlow.Application.ServicesInterfaces
         public  Task<Result> isCustomerUnique(MCustomer customer, encustType customerType);
 
 
-        public Task<Result> updateCustomerInfo(int personID,PutpersonalInfoDTO customer);
+        public Task<Result> deActivateCustomer(int customerID);
+        public Task<Result> ActivateCustomer(int customerID);
 
-        public Task<MCustomer?> Find(int customerID);
-
-        public Task<Result> deActivateCustomerAccount(int customerID);
-
-        public  Task<Result> isPersonUniqueInUpdateCase(MPerson pesron);
 
 
         public Task<Result<listCustomersSummaryDTO>> getCustomers(int pageNum,int pageSize);
 
         public Task<Result<CustomerDetailsDTO>> getCustomer(int customerID);
 
-        public Task<Result> isPersonUniquePartially(PatchpersonalInfoDTO infoDTO);
-
-
         public Task<Result<int>>getCustomerUserID(int customerID);
-
-        public Task<Result> partialUpdateCustomerInfo(PatchpersonalInfoDTO infoDTO);
 
     }
 }
