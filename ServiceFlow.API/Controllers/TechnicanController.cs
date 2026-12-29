@@ -103,16 +103,16 @@ namespace ServiceFlow.API.Controllers
             if (!result1.isSuccsess)
                 return NotFound("Invalid TechnicanID");
 
-            int? personID = result1?.value;
+            int personID = result1.value;
 
-            Result result = await _personService.updatePersonalInfo(TechnicanID, infoDTO);
+            Result result = await _personService.updatePersonalInfo(personID, infoDTO);
 
             if (!result.isSuccsess) {
                 return result switch
                 {
                     { errorType: enErrorType.notfound } => NotFound(result),
                     { errorType: enErrorType.conflict } => Conflict(result),
-                    { errorType: enErrorType.validation } => Conflict(result),
+                    { errorType: enErrorType.validation } => BadRequest(result),
                     _ => StatusCode(StatusCodes.Status500InternalServerError, result)
 
                 };

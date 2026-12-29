@@ -11,7 +11,9 @@ namespace ServiceFlow.Infrastructure.Repositories
     public class userRepository : IUserRepository
     {
         private readonly ServiceFlowDbContext _dbContext;
-        public userRepository(ServiceFlowDbContext context) { _dbContext = context; }
+        private readonly AuthRepository _authRepo;
+  
+        public userRepository(ServiceFlowDbContext context,AuthRepository authrepo) { _dbContext = context; _authRepo = authrepo; }
 
        async Task<Result> IUserRepository.Activate(int userID, enRole role)
         {
@@ -26,12 +28,21 @@ namespace ServiceFlow.Infrastructure.Repositories
 
        async Task<Result> IUserRepository.DeActivate(int userID, enRole role)
         {
-            int affectedRows = await _dbContext.Users.Where(u => u.UserId == userID && u.Roles.Any(r => r.RoleId == (int)role))
-                .ExecuteUpdateAsync(s => s.SetProperty(u => u.IsActive, false));
+          await using (var transaction = await _dbContext.Database.BeginTransactionAsync())
+            {
 
-            if (affectedRows != 1)
-                return Result.Failure(enErrorType.notfound, $"No {role.ToString()} exists with that ID");
+                int affectedRows = await _dbContext.Users.Where(u => u.UserId == userID && u.Roles.Any(r => r.RoleId == (int)role))
+                    .ExecuteUpdateAsync(s => s.SetProperty(u => u.IsActive, false));
 
+                if (affectedRows != 1)
+                {
+                    await transaction.RollbackAsync();
+                    return Result.Failure(enErrorType.notfound, $"No {role.ToString()} exists with that ID");
+                }
+
+                await _authRepo.revokeAllRefreshTokens(userID);
+                await transaction.CommitAsync();
+            }
             return Result.Success();
         }
 
