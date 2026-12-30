@@ -11,9 +11,9 @@ namespace ServiceFlow.Infrastructure.Repositories
     public class userRepository : IUserRepository
     {
         private readonly ServiceFlowDbContext _dbContext;
-        private readonly AuthRepository _authRepo;
+        private readonly IAuthRepository _authRepo;
   
-        public userRepository(ServiceFlowDbContext context,AuthRepository authrepo) { _dbContext = context; _authRepo = authrepo; }
+        public userRepository(ServiceFlowDbContext context,IAuthRepository authrepo) { _dbContext = context; _authRepo = authrepo; }
 
        async Task<Result> IUserRepository.Activate(int userID, enRole role)
         {

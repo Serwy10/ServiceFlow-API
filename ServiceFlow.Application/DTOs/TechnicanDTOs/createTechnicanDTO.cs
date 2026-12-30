@@ -16,7 +16,8 @@ namespace ServiceFlow.Application.DTOs.TechnicanDTOs
         [Required, MaxLength(20)]
         public string phoneNumber { get; set; } = null!;
 
-
+        [EmailAddress]
+        [MaxLength(254)]
         public string? email { get; set; }
         [Required, MaxLength(100)]
         public string city { get; set; }

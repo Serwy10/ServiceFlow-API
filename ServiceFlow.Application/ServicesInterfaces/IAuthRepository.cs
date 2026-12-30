@@ -18,7 +18,6 @@ namespace ServiceFlow.Application.ServicesInterfaces
 
         public Task<Result<int>> getUserID(string userName);
 
-        public Task RevokeRefreshTokens(int userID);
 
         public Task<Result> storeRefreshToken(byte[] hashedToken, int userID, int expireAfter);
 

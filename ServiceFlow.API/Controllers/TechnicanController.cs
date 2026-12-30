@@ -198,7 +198,7 @@ namespace ServiceFlow.API.Controllers
         [ProducesResponseType(StatusCodes.Status403Forbidden)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
         public async Task<ActionResult<Result>> updateTechnicanSpecializations
-            ([Range(1, int.MaxValue)] int TechnicanID, [MinLength(1, ErrorMessage = "should have Atleast 1 specialization")] List<enSpecializations> specializations)
+            ([Range(1, int.MaxValue)] int TechnicanID, [MinLength(1, ErrorMessage = "should have Atleast 1 specialization")] List<int> specializations)
         {
 
             Result result = await _technicanService.updateTechnicanSpecializations(TechnicanID, specializations);

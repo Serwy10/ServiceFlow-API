@@ -12,6 +12,9 @@ namespace ServiceFlow.Application.DTOs.CustomerDTOs
 
         [Required]
         public string phoneNumber { get; set; } = null!;
+
+        [EmailAddress]
+        [MaxLength(254)]
         public string? email { get; set; }
         public DateTime createdAt { get; set; }
         [Required]

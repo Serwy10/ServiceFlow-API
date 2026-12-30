@@ -13,6 +13,7 @@ namespace ServiceFlow.Application.DTOs.PersonDTOs
         [Required]
         [MaxLength(100)]
         public string lastName { get; set; } = null!;
+        [EmailAddress]
         [MaxLength(254)]
         public string? email { get; set; }
         [Required]

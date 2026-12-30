@@ -52,7 +52,7 @@ namespace ServiceFlow.Infrastructure.Repositories
 
         public async Task revokeAllRefreshTokens(int userID)
         {
-            await _context.RefreshTokens.Where(r => r.UserId == userID).ExecuteUpdateAsync(s => s.SetProperty(r => r.RevokedAt, DateTime.UtcNow));
+            await _context.RefreshTokens.Where(r => r.UserId == userID && r.RevokedAt==null).ExecuteUpdateAsync(s => s.SetProperty(r => r.RevokedAt, DateTime.UtcNow));
         }
 
         private async Task<Result> ChangePasswordAsync(int userID,string expectedHashedPassword ,string newHashedPassword)
@@ -119,11 +119,6 @@ namespace ServiceFlow.Infrastructure.Repositories
             return Result<int>.Success(userID);
         }
 
-        public async Task RevokeRefreshTokens(int userID)
-        {
-            await _context.RefreshTokens.Where(r => r.UserId == userID && r.RevokedAt==null)
-                .ExecuteUpdateAsync(s => s.SetProperty(r => r.RevokedAt, DateTime.UtcNow));
-        }
 
 
         public async Task<Result> RefreshOperation(byte[] tokenToRevoke, byte[]tokenToStore,int userID,int expireAfter)

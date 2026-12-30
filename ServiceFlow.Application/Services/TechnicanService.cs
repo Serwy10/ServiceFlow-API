@@ -29,9 +29,9 @@ namespace ServiceFlow.Application.Services
                     "Duplicate Specialization type IDs are not allowed.");
             }
 
-            List<enSpecializations> specializations = createTechnicanDTO.ServiceTypeIds.Select(i => (enSpecializations)i).ToList();
+           
 
-            bool TechnicanValid = await _technicanRepo.isTechnicanHasValidSpecializations(specializations.Select(e => (int)e).ToList());
+            bool TechnicanValid = await _technicanRepo.isTechnicanHasValidSpecializations(createTechnicanDTO.ServiceTypeIds);
 
                 if (!TechnicanValid)
                 return Result.Failure(enErrorType.validation, "One or more service types are invalid or inactive.");
@@ -61,7 +61,7 @@ namespace ServiceFlow.Application.Services
            
             MTechnican technican=new MTechnican(new MPerson(createTechnicanDTO.firstName,createTechnicanDTO.lastName,
                 normlizedPhone,createTechnicanDTO.email,createTechnicanDTO.city) , new MUser(createTechnicanDTO.userName,hashedPassword,true,DateTime.UtcNow,
-                new List<enRole>() { enRole.Technican}),specializations);
+                new List<enRole>() { enRole.Technican}),createTechnicanDTO.ServiceTypeIds);
 
 
             Result isUnique=await _technicanRepo.isTechnicanUnique(technican);
@@ -87,7 +87,7 @@ namespace ServiceFlow.Application.Services
             return await _technicanRepo.getTechniciansList(pageNumber, pageSize, isActive,servicetypeID);
         }
 
-        public async Task<Result>updateTechnicanSpecializations(int technicanID,List<enSpecializations>specializations)
+        public async Task<Result>updateTechnicanSpecializations(int technicanID,List<int>specializations)
         {
             if (!specializations.Any())
                 return Result.Failure(enErrorType.validation, "technican should have atleast 1 specialization");
@@ -97,7 +97,7 @@ namespace ServiceFlow.Application.Services
                     enErrorType.validation,
                     "Duplicate Specialization type IDs are not allowed.");
 
-            if (!await _technicanRepo.isTechnicanHasValidSpecializations(specializations.Select(s => (int)s).ToList()))
+            if (!await _technicanRepo.isTechnicanHasValidSpecializations(specializations))
                 return Result.Failure(enErrorType.validation, "One or more service types are invalid or inactive.");
 
             return await _technicanRepo.updateTechnicanSpecializations(technicanID, specializations);

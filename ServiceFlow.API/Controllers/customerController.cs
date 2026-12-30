@@ -23,6 +23,34 @@ namespace ServiceFlow.API.Controllers
             _personService = personService;
         }
 
+        [HttpPost("Register")]
+        [AllowAnonymous]
+        [ProducesResponseType(StatusCodes.Status201Created)]
+        [ProducesResponseType(StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(StatusCodes.Status409Conflict)]
+        [ProducesResponseType(StatusCodes.Status500InternalServerError)]
+        public async Task<ActionResult<Result<int>>> Register(createOnlineCustomerDTO customerDTO)
+        {
+
+
+            Result<int> addResult = await _customerService.addNewCustomerOnline(customerDTO, encustType.online);
+
+            if (!addResult.isSuccsess)
+            {
+                return addResult switch
+                {
+                    { errorType: enErrorType.conflict } => Conflict(addResult),
+                    { errorType: enErrorType.validation } => BadRequest(addResult),
+                    { errorType: enErrorType.internalServerError } => StatusCode(StatusCodes.Status500InternalServerError, addResult),
+                    _ => BadRequest(addResult)
+                };
+            }
+
+            return CreatedAtRoute("GetCustomer", new { personID = addResult.value }, addResult);
+
+        }
+
+
         [HttpPut("{personID}")]
         [Authorize(Policy = "CustomerOwnerOrAdmin")]
         [ProducesResponseType(StatusCodes.Status204NoContent)]

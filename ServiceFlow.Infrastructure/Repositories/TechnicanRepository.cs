@@ -28,9 +28,9 @@ namespace ServiceFlow.Infrastructure.Repositories
             return validCount == specializations.Count;
         }
 
-        public async Task<Result> updateTechnicanSpecializations(int technicanID,List<enSpecializations> specializations)
+        public async Task<Result> updateTechnicanSpecializations(int technicanID,List<int> specializations)
         {
-            List<ServiceType> newSpecializations = await _context.ServiceTypes.Where(s => specializations.Contains((enSpecializations)s.ServiceTypeId)).ToListAsync();
+            List<ServiceType> newSpecializations = await _context.ServiceTypes.Where(s => specializations.Contains(s.ServiceTypeId)).ToListAsync();
 
 
             var technican =await  _context.Users.Include(u => u.ServiceTypes).
@@ -54,7 +54,7 @@ namespace ServiceFlow.Infrastructure.Repositories
 
             List<int> useRoles = technican.user.Roles.Select(r =>(int)r ).ToList();
 
-            List<int>specilizations= technican.specializations.Select(s => (int)s ).ToList();
+            List<int>specilizations= technican.specializations;
 
             User user = new User()
             {

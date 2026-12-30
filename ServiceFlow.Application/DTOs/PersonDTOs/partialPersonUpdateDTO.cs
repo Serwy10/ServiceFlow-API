@@ -16,8 +16,8 @@ namespace ServiceFlow.Application.DTOs.PersonDTOs
         [MaxLength(20)]
         public string? PhoneNumber { get; set; }
 
-        [MaxLength(254)]
         [EmailAddress]
+        [MaxLength(254)]
         public string? Email { get; set; }
 
         [MaxLength(100)]

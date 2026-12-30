@@ -27,52 +27,29 @@ namespace ServiceFlow.Application.Services
             _customerRepository = customerRepository;
             _authRepository=authRepository;
         }
-        public  Result<string> checkValidData( string phoneNumber, string? email)
-        {
-
-            string? normlizedPhone = phoneNumberValidation.NormalizePhoneNumber(phoneNumber);
-
-            if (normlizedPhone == null)
-                return Result<string>.Failure(enErrorType.validation, "Invalid Phone Number");
-            if(!string.IsNullOrWhiteSpace(email))
-            {
-                if (!checkEmailValidation.IsValidEmail(email))
-                    return Result<string>.Failure(enErrorType.validation, "Invalid EMail");
-            }
-
-          
-
-            return Result<string>.Success(normlizedPhone);
-           
-        }
-
 
 
         public  async Task<Result<int>> addNewCustomerOnline(createOnlineCustomerDTO customer, encustType customerType)
         {
-            
-          Result<string> validationResult=  checkValidData( customer.phoneNumber, customer.email);
-            if(!validationResult.isSuccsess)
-                return Result<int>.Failure(validationResult.errorType.Value, validationResult.errorMessage);
+            string? normlizedNumber = phoneNumberValidation.NormalizePhoneNumber(customer.phoneNumber);
+
+            if (normlizedNumber == null)
+                return Result<int>.Failure(enErrorType.validation, "invalid Phone Number");
+
+            customer.phoneNumber = normlizedNumber;
+
 
             Result passwordResult = passwordUtilites.isvalid(customer.password);
             if (!passwordResult.isSuccsess)
                 return Result<int>.Failure(enErrorType.validation, passwordResult.errorMessage);
 
             string hashedPassword = passwordUtilites.hashPassword(customer.userName, customer.password);
-            MCustomer newCustomer = null;
 
-            if (string.IsNullOrWhiteSpace(customer.email))
-                customer.email = null;
 
-            if(customerType == encustType.online)
-                newCustomer = new MCustomer(new MPerson(customer.firstName, customer.lastname,validationResult.value, customer.email, customer.city),
+
+            MCustomer newCustomer = new MCustomer(new MPerson(customer.firstName, customer.lastname,customer.phoneNumber, customer.email, customer.city),
                 new MUser(customer.userName, hashedPassword, true, DateTime.UtcNow, new List<enRole>() {enRole.Customer }),true, DateTime.UtcNow);
-            else
-                newCustomer = new MCustomer(new MPerson(customer.firstName, customer.lastname, validationResult.value, customer.email, customer.city),
-                null, true, DateTime.UtcNow);
-
-            
+           
             Result result =await _customerRepository.isCustomerUnique(newCustomer, customerType);
 
             if (!result.isSuccsess)
@@ -87,15 +64,16 @@ namespace ServiceFlow.Application.Services
 
         public async Task<Result<int>> addNewCustomerOffline(createOffCustomerDTO customer, encustType customerType)
         {
-            Result<string> validationResult = checkValidData(customer.phoneNumber, customer.email);
-            if (!validationResult.isSuccsess)
-                return Result<int>.Failure(validationResult.errorType.Value, validationResult.errorMessage);
+            string? normlizedNumber = phoneNumberValidation.NormalizePhoneNumber(customer.phoneNumber);
 
-            if (string.IsNullOrWhiteSpace(customer.email))
-                customer.email = null;
+            if (normlizedNumber == null)
+                return Result<int>.Failure(enErrorType.validation, "invalid Phone Number");
+
+            customer.phoneNumber = normlizedNumber;
 
 
-            MCustomer newCustomer = new MCustomer(new MPerson(customer.firstName, customer.lastname, validationResult.value, customer.email, customer.city),
+
+            MCustomer newCustomer = new MCustomer(new MPerson(customer.firstName, customer.lastname,customer.phoneNumber, customer.email, customer.city),
                 null, true, DateTime.UtcNow);
 
             Result result = await _customerRepository.isCustomerUnique(newCustomer, customerType);
