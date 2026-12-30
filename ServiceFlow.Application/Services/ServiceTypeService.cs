@@ -83,8 +83,12 @@ namespace ServiceFlow.Application.Services
             return Result<ServiceTypeDTO>.Success(service);
         }
 
-        public async Task<List<ServiceTypeDTO>>getServicesInfos(bool? isActive)
+        public async Task<List<ServiceTypeDTO>>getServicesInfos(bool isManager,bool? isActive)
         {
+            if(!isManager)
+            return await _serviceTypeRepo.getserviceTypesInfos(true);
+
+
             return await _serviceTypeRepo.getserviceTypesInfos(isActive);
                 
         }

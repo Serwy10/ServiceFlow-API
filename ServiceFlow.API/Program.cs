@@ -46,6 +46,8 @@ builder.Services.AddScoped<ServiceFlow.Application.ServicesInterfaces.IPersonRep
 builder.Services.AddScoped<ServiceFlow.Application.ServicesInterfaces.IUserRepository, ServiceFlow.Infrastructure.Repositories.userRepository>();
 builder.Services.AddScoped<ServiceFlow.Application.ServicesInterfaces.IEmployeeRepository, ServiceFlow.Infrastructure.Repositories.EmployeeRepository>();
 builder.Services.AddScoped<ServiceFlow.Application.ServicesInterfaces.IServiceTypeRepository, ServiceFlow.Infrastructure.Repositories.ServiceTypeRepository>();
+builder.Services.AddScoped< ServiceFlow.Application.ServicesInterfaces.IManagerRepository,ServiceFlow.Infrastructure.Repositories.ManagerRepository>();
+
 
 builder.Services.AddScoped<CustomerService>();
 builder.Services.AddScoped<AuthService>();
@@ -55,6 +57,7 @@ builder.Services.AddScoped<PersonService>();
 builder.Services.AddScoped<UserService>();
 builder.Services.AddScoped<EmployeeService>();
 builder.Services.AddScoped<ServiceTypeService>();
+builder.Services.AddScoped<ManagerService>();
 
 
 
