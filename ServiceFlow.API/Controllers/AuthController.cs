@@ -17,9 +17,8 @@ using ServiceFlow.Infrastructure;
 
 namespace ServiceFlow.API.Controllers
 {
-    [Route("api/Auth")]
-    [ApiController]
-    public class AuthController : ControllerBase
+    
+    public class AuthController : BaseApiController
     {
 
         private CustomerService _customerService;
@@ -45,21 +44,14 @@ namespace ServiceFlow.API.Controllers
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
-        public async Task<ActionResult<Result<loginResponseDTO>>> Login(LoginRequestDTO loginDTO)
+        public async Task<ActionResult<Result<loginResponseDTO>>> Login([FromBody]LoginRequestDTO loginDTO)
         {
 
-            if(string.IsNullOrWhiteSpace(loginDTO.username) || string.IsNullOrWhiteSpace(loginDTO.password))
-            {
-                return BadRequest(Result<loginResponseDTO>.Failure(enErrorType.validation, "Username and password are required."));
-            }
 
             var result = await _authService.LoginAsync(loginDTO);
             if (!result.isSuccsess)
             {
-                if(result.errorType == enErrorType.notfound)
-                    return Unauthorized(result);
-                else
-                    return StatusCode(StatusCodes.Status500InternalServerError, result);
+                return HandleError(result);
             }
 
             MUser user = result.value!;
@@ -93,18 +85,9 @@ namespace ServiceFlow.API.Controllers
 
             Result<loginResponseDTO>result=await _tokenService.refreshOperation(refreshToken);
 
-
             if (!result.isSuccsess)
-            {
-                return result switch
-                {
-                    { errorType: enErrorType.conflict } => Conflict(result),
-                    { errorType: enErrorType.validation } => BadRequest(result),
-                    { errorType: enErrorType.internalServerError } => StatusCode(StatusCodes.Status500InternalServerError, result),
-                    { errorType: enErrorType.unauthorized } => Unauthorized( result),
-                    _ => BadRequest(result)
-                };
-            }
+              return HandleError(result);
+          
 
             return Ok(result);
 
@@ -151,16 +134,8 @@ namespace ServiceFlow.API.Controllers
             Result result = await _authService.ChangePasswordAsync(parsedUserID, passwordDTO);
 
             if (!result.isSuccsess)
-            {
-               return result switch 
-                {
-                    { errorType: enErrorType.unauthorized } => Unauthorized(result),
-                    { errorType: enErrorType.validation } => BadRequest(result),
-                    { errorType: enErrorType.internalServerError } => StatusCode(StatusCodes.Status500InternalServerError, result),
-                    _ => BadRequest(result)
-                };
-            }
-
+              return HandleError(result);
+          
             return Ok(result);
         }
     }

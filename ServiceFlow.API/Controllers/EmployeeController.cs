@@ -9,13 +9,12 @@ using ServiceFlow.Application.Services;
 
 namespace ServiceFlow.API.Controllers
 {
-    [Route("api/[controller]")]
-    [ApiController]
+   
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     [ProducesResponseType(StatusCodes.Status403Forbidden)]
     [ProducesResponseType(StatusCodes.Status500InternalServerError)]
-    public class EmployeeController : ControllerBase
+    public class EmployeeController : BaseApiController
     {
         private readonly EmployeeService _employeeService;
         private readonly PersonService _personService;
@@ -188,24 +187,6 @@ namespace ServiceFlow.API.Controllers
         }
 
 
-        private ActionResult HandleError(Result result)
-        {
-            return result.errorType switch
-            {
-                enErrorType.notfound => NotFound(result),
-
-                enErrorType.validation => BadRequest(result),
-
-                enErrorType.conflict => Conflict(result),
-
-                enErrorType.unauthorized => Unauthorized(result),
-
-                enErrorType.forbidden => Forbid(),
-
-                _ => StatusCode(
-                    StatusCodes.Status500InternalServerError,
-                    result)
-            };
-        }
+      
     }
 }

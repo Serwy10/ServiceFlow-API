@@ -11,9 +11,7 @@ using ServiceFlow.Application.Services;
 
 namespace ServiceFlow.API.Controllers
 {
-    [Route("api/[controller]")]
-    [ApiController]
-    public class TechnicanController : ControllerBase
+    public class TechnicanController : BaseApiController
     {
         private readonly TechnicanService _technicanService;
         private readonly PersonService _personService;
@@ -31,14 +29,7 @@ namespace ServiceFlow.API.Controllers
 
             if (!result.isSuccsess)
             {
-                return result switch
-                {
-                    { errorType: enErrorType.conflict } => Conflict(result),
-                    { errorType: enErrorType.validation } => BadRequest(result),
-                    { errorType: enErrorType.internalServerError } => StatusCode(StatusCodes.Status500InternalServerError, result),
-                    _ => BadRequest(result)
-
-                };
+             return  HandleError(result);
             }
 
             return Ok();
@@ -57,13 +48,7 @@ namespace ServiceFlow.API.Controllers
 
             if (!result.isSuccsess)
             {
-                return result switch
-                {
-                    { errorType: enErrorType.notfound } => NotFound(result),
-                    { errorType: enErrorType.validation } => BadRequest(result),
-                    { errorType: enErrorType.internalServerError } => StatusCode(StatusCodes.Status500InternalServerError, result),
-                    _ => StatusCode(StatusCodes.Status500InternalServerError, result)
-                };
+                return HandleError(result);
             }
 
             return Ok(result);
@@ -108,14 +93,7 @@ namespace ServiceFlow.API.Controllers
             Result result = await _personService.updatePersonalInfo(personID, infoDTO);
 
             if (!result.isSuccsess) {
-                return result switch
-                {
-                    { errorType: enErrorType.notfound } => NotFound(result),
-                    { errorType: enErrorType.conflict } => Conflict(result),
-                    { errorType: enErrorType.validation } => BadRequest(result),
-                    _ => StatusCode(StatusCodes.Status500InternalServerError, result)
-
-                };
+               return HandleError(result);
             }
 
             return NoContent();
@@ -142,14 +120,8 @@ namespace ServiceFlow.API.Controllers
             Result result = await _personService.partialUpdatePerson(result1.value, updateDTO);
 
             if (!result.isSuccsess)
-            {
-                return result switch
-                {
-                    { errorType: enErrorType.validation } => BadRequest(result),
-                    { errorType: enErrorType.conflict } => Conflict(result),
-                    _ => StatusCode(StatusCodes.Status500InternalServerError, result)
-                };
-            }
+            return HandleError(result);
+            
             return NoContent();
         }
 
@@ -204,14 +176,8 @@ namespace ServiceFlow.API.Controllers
             Result result = await _technicanService.updateTechnicanSpecializations(TechnicanID, specializations);
 
             if (!result.isSuccsess)
-            {
-                return result switch
-                {
-                    { errorType: enErrorType.validation } => BadRequest(result),
-                    { errorType: enErrorType.notfound } => NotFound(result),
-                    _ => StatusCode(StatusCodes.Status500InternalServerError, result)
-                };
-            }
+             return HandleError(result);
+          
 
             return NoContent();
         }

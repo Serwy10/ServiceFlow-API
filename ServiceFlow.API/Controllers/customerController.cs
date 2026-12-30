@@ -10,9 +10,7 @@ using ServiceFlow.Application.Services;
 
 namespace ServiceFlow.API.Controllers
 {
-    [Route("api/[controller]")]
-    [ApiController]
-    public class customerController : ControllerBase
+    public class customerController : BaseApiController
     {
         private readonly CustomerService _customerService;
         private readonly PersonService _personService;
@@ -36,15 +34,7 @@ namespace ServiceFlow.API.Controllers
             Result<int> addResult = await _customerService.addNewCustomerOnline(customerDTO, encustType.online);
 
             if (!addResult.isSuccsess)
-            {
-                return addResult switch
-                {
-                    { errorType: enErrorType.conflict } => Conflict(addResult),
-                    { errorType: enErrorType.validation } => BadRequest(addResult),
-                    { errorType: enErrorType.internalServerError } => StatusCode(StatusCodes.Status500InternalServerError, addResult),
-                    _ => BadRequest(addResult)
-                };
-            }
+            return HandleError(addResult);
 
             return CreatedAtRoute("GetCustomer", new { personID = addResult.value }, addResult);
 
@@ -70,14 +60,7 @@ namespace ServiceFlow.API.Controllers
             Result result = await _personService.updatePersonalInfo(personID,customerDTO);
             if (!result.isSuccsess)
             {
-                return result switch
-                {
-                    { errorType: enErrorType.conflict } => Conflict(result),
-                    { errorType: enErrorType.validation } => BadRequest(result),
-                    { errorType: enErrorType.internalServerError } => StatusCode(StatusCodes.Status500InternalServerError, result),
-                    { errorType: enErrorType.notfound } => StatusCode(StatusCodes.Status404NotFound, result),
-                    _ => BadRequest(result)
-                };
+                return  HandleError(result);
             }
             return NoContent();
         }
@@ -97,13 +80,7 @@ namespace ServiceFlow.API.Controllers
 
             if (!result.isSuccsess)
             {
-                return result switch
-                {
-                    { errorType: enErrorType.conflict } => Conflict(result),
-                    { errorType: enErrorType.validation } => BadRequest(result),
-                    { errorType: enErrorType.internalServerError } => StatusCode(StatusCodes.Status500InternalServerError, result),
-                    _ => BadRequest(result)
-                };
+                return HandleError(result);
             }
             return CreatedAtRoute("GetCustomer", new { personID = result.value }, result);
         }
@@ -157,13 +134,7 @@ namespace ServiceFlow.API.Controllers
 
             if (!result.isSuccsess)
             {
-                return result switch
-                {
-                    { errorType: enErrorType.conflict } => Conflict(result),
-                    { errorType: enErrorType.validation } => BadRequest(result),
-                    { errorType : enErrorType.notfound}=>NotFound(result),
-                    _ => BadRequest(result)
-                };
+                return HandleError(result);
 
             }
 
@@ -184,12 +155,7 @@ namespace ServiceFlow.API.Controllers
 
             if (!result.isSuccsess)
             {
-                return result switch
-                {
-                    { errorType: enErrorType.validation } => BadRequest(result),
-                    { errorType: enErrorType.notfound } => NotFound(result),
-                    _ => StatusCode(StatusCodes.Status500InternalServerError,result)
-                };
+                return HandleError(result);
 
             }
 
@@ -211,12 +177,7 @@ namespace ServiceFlow.API.Controllers
 
             if (!result.isSuccsess)
             {
-                return result switch
-                {
-                    { errorType: enErrorType.validation } => BadRequest(result),
-                    { errorType: enErrorType.notfound } => NotFound(result),
-                    _ => StatusCode(StatusCodes.Status500InternalServerError,result)
-                };
+               return HandleError(result);
 
             }
 

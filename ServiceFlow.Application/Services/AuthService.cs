@@ -58,8 +58,6 @@ namespace ServiceFlow.Application.Services
                 return Common.Result.Failure(passwordResult.errorType.Value, passwordResult.errorMessage);
 
 
-            await revokeAllRefreshTokens(userID);
-
             string hashedPassword = passwordUtilites.hashPassword(hashedPasswordDTO.userName, passwordDTO.newPassword);
 
 
@@ -70,9 +68,6 @@ namespace ServiceFlow.Application.Services
 
       
 
-        private async Task revokeAllRefreshTokens(int userID)
-        {
-            await _AuthRepository.revokeAllRefreshTokens(userID);
-        }
+        
     }
 }
